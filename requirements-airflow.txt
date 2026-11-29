@@ -1,0 +1,15 @@
+# ---------------------------------------------------------------------------
+# NYC Taxi Intelligence — Apache Airflow dependencies (separate venv)
+# Python 3.11  |  Apache Airflow 2.10.5
+#
+# Airflow and Spark can have conflicting transitive dependencies, so Airflow
+# lives in its own virtual environment (.venv-airflow) and invokes the Spark
+# environment (.venv) via subprocess for each pipeline task.
+#
+# Install (requires internet for the official Airflow constraints file):
+#   python -m venv .venv-airflow
+#   .venv-airflow/bin/pip install "apache-airflow==2.10.5" \
+#       --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt"
+# ---------------------------------------------------------------------------
+
+apache-airflow==2.10.5

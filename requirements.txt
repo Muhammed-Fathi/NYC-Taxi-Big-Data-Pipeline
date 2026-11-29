@@ -1,0 +1,29 @@
+# ---------------------------------------------------------------------------
+# NYC Taxi Intelligence — Spark + Notebook + Test runtime dependencies
+# Python 3.11  |  Java 17 (install separately, see README "System prerequisites")
+# Install:  python -m venv .venv && .venv/bin/pip install -r requirements.txt
+# ---------------------------------------------------------------------------
+
+# Apache Spark (the wheel bundles the Spark jars; only a JVM is required)
+pyspark==3.5.4
+
+# Parquet I/O + small aggregated dataframes for visualization
+pyarrow==15.0.2
+pandas==2.2.2
+matplotlib==3.9.2
+
+# Jupyter notebook (main academic deliverable) + automated execution / tests
+notebook==7.2.2
+# 7.16.5+ supports Mistune's corrected ATX heading parser.
+nbconvert==7.16.6
+nbclient==0.10.0
+ipykernel==6.29.5
+
+# Automated tests
+pytest==8.3.3
+pytest-xdist==3.6.1
+
+# NOTE on Java: PySpark needs a JDK 17 on the machine. Install OpenJDK 17 via
+# your package manager (see README). If you cannot install a system JDK,
+# `pip install jdk4py==17.0.9.2` bundles Java 17 and src/config.py auto-detects
+# it. jdk4py is intentionally NOT pinned here to keep the default path clean.
