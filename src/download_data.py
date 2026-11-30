@@ -265,6 +265,14 @@ def download_file(url: str, dest: str | Path, timeout: int = 60) -> Path:
 # ---------------------------------------------------------------------------
 # Orchestration
 # ---------------------------------------------------------------------------
+def require_cached_file(path: str | Path) -> Path:
+    """Use an existing nonempty raw file; never fetch or substitute in offline mode."""
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size == 0:
+        raise DownloadError(f"Offline mode: missing or empty official cache: {path}")
+    return path
+
+
 def _provenance_stub() -> dict[str, Any]:
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -278,11 +286,12 @@ def _provenance_stub() -> dict[str, Any]:
     }
 
 
-def download_all(mode: str) -> dict[str, Any]:
+def download_all(mode: str, *, offline: bool = False) -> dict[str, Any]:
     """Download + validate all datasets for the given mode; return provenance."""
     config.ensure_dirs()
     os.environ["NYC_TAXI_MODE"] = mode.upper()
     prov = _provenance_stub()
+    prov["acquisition"] = "local_cache" if offline else "network_download"
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     blocker: str | None = None
@@ -296,7 +305,12 @@ def download_all(mode: str) -> dict[str, Any]:
         stage = "download"
         try:
             print(f"[download] {meta['month']} <- {url}")
-            download_file(url, dest)
+            if offline:
+                stage = "local_cache"
+                require_cached_file(dest)
+                print(f"[offline] using cached official input: {dest}")
+            else:
+                download_file(url, dest)
             stage = "validation"
             sha = compute_sha256(dest)
             entry.update({
@@ -335,7 +349,12 @@ def download_all(mode: str) -> dict[str, Any]:
     stage = "download"
     try:
         print(f"[download] taxi zone lookup <- {config.ZONES_URL}")
-        download_file(config.ZONES_URL, config.ZONES_PATH)
+        if offline:
+            stage = "local_cache"
+            require_cached_file(config.ZONES_PATH)
+            print(f"[offline] using cached official input: {config.ZONES_PATH}")
+        else:
+            download_file(config.ZONES_URL, config.ZONES_PATH)
         zones_entry.update({
             "status": "ok", "path": str(config.ZONES_PATH),
             "size_bytes": file_size(config.ZONES_PATH),
@@ -374,8 +393,11 @@ def download_all(mode: str) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Download + validate official NYC TLC data.")
     parser.add_argument("--mode", choices=["DEMO", "FULL"], default="DEMO")
+    parser.add_argument("--offline", action="store_true",
+                        default=os.environ.get("NYC_TAXI_OFFLINE", "0") == "1",
+                        help="Use existing official raw files; never contact the network.")
     args = parser.parse_args()
-    prov = download_all(args.mode)
+    prov = download_all(args.mode, offline=args.offline)
     return 1 if prov.get("blocked") else 0
 
 
