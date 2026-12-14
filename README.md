@@ -333,6 +333,15 @@ Source attribution: **NYC Taxi & Limousine Commission — Yellow Taxi Trip Recor
 Data**. This project is for educational use only and is not production-ready.
 
 
+## Team
+
+| Member | Full name | Student ID |
+|---|---|---|
+| 1 | Muhammed Fathi Kamal | 42310346 |
+| 2 | Mahmoud Sherif Mahmoud | 42310368 |
+| 3 | Abdelrahman Mohamed Hafez | 42310129 |
+| 4 | Zyad Mohamed Mohamed | 42310518 |
+
 ## Development provenance
 
 This is a clean delivery snapshot of the original merged project.
