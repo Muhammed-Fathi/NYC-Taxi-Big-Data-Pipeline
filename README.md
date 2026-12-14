@@ -116,6 +116,31 @@ NYC-Taxi-Big-Data-Pipeline/
 * **Java 17** (OpenJDK). On Windows use **WSL2 Ubuntu**.
 * Linux or WSL2 Ubuntu (Airflow does not run natively on Windows).
 
+## Fresh Windows / WSL2 setup and offline launch
+
+Follow the [fresh-machine setup guide](docs/WSL_FRESH_SETUP_AND_OFFLINE.md)
+for Ubuntu, Python 3.11.18, two virtual environments, official data, VS Code,
+Airflow and the Spark History Server.
+
+After the one-time online setup, run from the repository root **inside Ubuntu**:
+
+```bash
+bash scripts/Start_NYC_Taxi_Offline_Linux.sh
+```
+
+This portable launcher uses the current Linux user's home directory, checks the
+official cached files, starts or reuses the local services, and requests VS Code
+and browser tabs. It does not install dependencies or manually trigger a DAG.
+An unpaused DAG may run automatically. For a nondefault clone location, set
+`NYC_TAXI_PROJECT="$PWD"` before invoking it.
+
+A second Windows/WSL2 machine was reported successfully set up on 14 December
+2026: one Airflow run succeeded (5/5 tasks, 2m46s), final validation 18/18,
+local-cache acquisition and scheduler health confirmed by the team. The Linux
+offline launcher was subsequently reported working on that machine. A new run
+with networking physically disconnected was not independently established there.
+See the [verification notes](docs/WSL_FRESH_SETUP_AND_OFFLINE.md#verification-status).
+
 ## Environment setup
 
 ### 1. Spark + notebook + tests environment
